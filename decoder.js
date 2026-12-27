@@ -37,6 +37,7 @@ export class Decoder {
     this.index = 0;
     this.time = this.edge = 0;
     this.unit = 1200 / (options.speed || 23);
+    this.letterGaps = [];
     this.noise = 0.0001;
     this.peak = this.frequency = this.count = 0;
     this.on = this.space = false;
@@ -120,6 +121,14 @@ export class Decoder {
         tone,
       });
   }
+  wordDelay() {
+    const limit = this.unit * this.options.word;
+    if (this.letterGaps.length < 3) return limit;
+    // A rolling median keeps a single hesitation from stretching later words.
+    const sorted = [...this.letterGaps].sort((a, b) => a - b);
+    const typical = sorted[Math.floor(sorted.length / 2)];
+    return Math.min(limit * 1.2, Math.max(this.unit * 5, typical * 1.7));
+  }
   tick(tone) {
     const elapsed = this.time - this.edge;
     if (this.on && !tone) {
@@ -166,8 +175,13 @@ export class Decoder {
           ? Math.max(this.unit * this.options.letter, this.marks[0] * 1.35)
           : this.unit * this.options.letter;
       if (this.pending && elapsed >= wait) this.finish();
-      if (this.space && elapsed >= this.unit * this.options.word) {
+      if (this.space && elapsed >= this.wordDelay()) {
         this.send({ text: " " });
+        this.space = false;
+      }
+      if (tone && this.space && this.options.adaptiveSpacing) {
+        this.letterGaps.push(elapsed);
+        if (this.letterGaps.length > 7) this.letterGaps.shift();
         this.space = false;
       }
       if (tone && this.marks.length) this.seen = true;

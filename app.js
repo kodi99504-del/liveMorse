@@ -1,4 +1,4 @@
-import { Decoder, sequence, codes } from "./decoder.js";
+import { Decoder, sequence, codes } from "./decoder.js?v=3";
 const $ = (id) => document.getElementById(id);
 const icons = {
   play: "M6 4L20 12 6 20Z",
@@ -32,8 +32,9 @@ const defaults = {
   floor: -52,
   letter: 2,
   word: 5,
+  adaptiveSpacing: false,
 };
-const paddle = { ...defaults, speed: 23, hz: 1530, word: 13 };
+const paddle = { ...defaults, speed: 23, hz: 1530, word: 13, adaptiveSpacing: true };
 const options = { ...defaults, ...JSON.parse(localStorage.ditlive || "null") };
 const url = new URL(location.href);
 if (url.searchParams.get("profile") === "paddle") {
@@ -45,7 +46,7 @@ if (url.searchParams.get("profile") === "paddle") {
 function controls() {
   $("controls").replaceChildren();
   for (const [title, preset] of [
-    ["Paddle · 23 WPM · 1530 Hz · long gaps", paddle],
+    ["Paddle · 23 WPM · 1530 Hz · adaptive gaps", paddle],
     ["Automatic · standard gaps", defaults],
   ]) {
     const button = document.createElement("button");
@@ -69,11 +70,12 @@ function controls() {
     label.innerHTML = `<output></output>${title}<input type="range" min="${min}" max="${max}" step="${step}" value="${options[key] || initial}">`;
     const slider = label.querySelector("input");
     function update() {
-      label.firstChild.value = options[key] || "Auto";
+      label.firstChild.value = key === "word" && options.adaptiveSpacing ? "Adaptive" : options[key] || "Auto";
       slider.disabled = !options[key];
     }
     slider.oninput = () => {
       options[key] = +slider.value;
+      if (key === "word") options.adaptiveSpacing = false;
       update();
     };
     $("controls").append(label);
@@ -334,7 +336,7 @@ async function start(mode, events) {
       mode === "Calibration" ? { ...options, hz: 0, calibrate: true }
       : events ? defaults : options;
     try {
-      await audio.audioWorklet.addModule("./processor.js");
+      await audio.audioWorklet.addModule("./processor.js?v=3");
       if (session !== s) return;
       s.node = new AudioWorkletNode(audio, "receiver", {
         processorOptions: config,

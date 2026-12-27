@@ -1,4 +1,4 @@
-import { Decoder } from "./decoder.js";
+import { Decoder } from "./decoder.js?v=3";
 class Receiver extends AudioWorkletProcessor {
   constructor({ processorOptions }) {
     super();

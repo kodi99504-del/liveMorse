@@ -1,4 +1,4 @@
-const version = "ditlive-2";
+const version = "ditlive-3";
 self.oninstall = (e) =>
   e.waitUntil(
     caches
@@ -7,9 +7,9 @@ self.oninstall = (e) =>
         cache.addAll([
           "./",
           "index.html",
-          "app.js?v=2",
-          "decoder.js",
-          "processor.js",
+          "app.js?v=3",
+          "decoder.js?v=3",
+          "processor.js?v=3",
           "style.css",
           "manifest.webmanifest",
           "192.png",
