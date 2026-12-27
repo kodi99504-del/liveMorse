@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>DitLive · Morse translator</title>
+    <meta name="theme-color" content="#000000" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="192.png" />
+    <link rel="icon" href="192.png" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <strong><i class="logo"></i>DitLive</strong>
+        <button id="sim" data-icon="play">Simulator</button
+        ><button
+          id="settings"
+          aria-label="Settings"
+          data-icon="settings"
+        ></button>
+      </header>
+      <section id="monitor">
+        <div class="row">
+          <span id="status">Standby</span><time>00:00</time>
+        </div>
+        <canvas></canvas>
+        <div class="metrics">
+          <div><small>Speed</small><b id="speed">—</b> WPM</div>
+          <div><small>Frequency</small><b id="frequency">—</b> Hz</div>
+          <div>
+            <small>Signal</small><span id="bars"></span>
+            <span id="strength">— dB</span>
+          </div>
+        </div>
+      </section>
+      <section class="transcript">
+        <div class="row">
+          <small>Transcript</small
+          ><button id="copy" data-icon="copy">Copy</button
+          ><button id="clear" data-icon="trash">Clear</button
+          ><button
+            id="full"
+            aria-label="Toggle fullscreen conversation"
+            data-icon="expand"
+          ></button>
+        </div>
+        <div id="morse" aria-label="Morse code"></div>
+        <div id="english" aria-live="polite"></div>
+      </section>
+      <footer>
+        <button id="start" data-icon="mic"><span>Start Listening</span></button>
+        <div id="note" role="status">
+          Audio is processed locally on your device
+        </div>
+      </footer>
+    </main>
+    <dialog id="panel">
+      <form method="dialog">
+        <h2>Decoder settings</h2>
+        <div id="controls"></div>
+        <button type="button" id="calibrate">Calibrate frequency</button
+        ><button class="primary">Done</button>
+      </form>
+    </dialog>
+    <dialog id="demo">
+      <form id="simulate">
+        <h2>Audio simulator</h2>
+        <label
+          >Message<input
+            id="message"
+            maxlength="120"
+            required
+            value="HELLO WORLD"
+        /></label>
+        <label
+          >Speed (WPM)<input
+            id="rate"
+            type="number"
+            min="5"
+            max="60"
+            value="23"
+            required
+        /></label>
+        <label
+          >Frequency (Hz)<input
+            id="pitch"
+            type="number"
+            min="300"
+            max="3000"
+            value="700"
+            required
+        /></label>
+        <button class="primary">Play Morse</button
+        ><button type="button" id="cancel">Cancel</button>
+      </form>
+    </dialog>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
