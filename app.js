@@ -25,7 +25,7 @@ document.querySelector(".logo").innerHTML = [10, 23, 34, 19, 9]
 $("bars").innerHTML = [5, 9, 13, 17, 21]
   .map((h) => `<i style="height:${h}px"></i>`)
   .join("");
-const options = JSON.parse(localStorage.ditlive || "null") || {
+const defaults = {
   speed: 0,
   hz: 0,
   gain: 1,
@@ -33,15 +33,37 @@ const options = JSON.parse(localStorage.ditlive || "null") || {
   letter: 2,
   word: 5,
 };
+const paddle = { ...defaults, speed: 23, hz: 1530, word: 13 };
+const options = { ...defaults, ...JSON.parse(localStorage.ditlive || "null") };
+const url = new URL(location.href);
+if (url.searchParams.get("profile") === "paddle") {
+  Object.assign(options, paddle);
+  localStorage.ditlive = JSON.stringify(options);
+  url.searchParams.delete("profile");
+  window.history.replaceState(null, "", url);
+}
 function controls() {
   $("controls").replaceChildren();
+  for (const [title, preset] of [
+    ["Paddle · 23 WPM · 1530 Hz · long gaps", paddle],
+    ["Automatic · standard gaps", defaults],
+  ]) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = title;
+    button.onclick = () => {
+      Object.assign(options, preset);
+      controls();
+    };
+    $("controls").append(button);
+  }
   for (const [key, title, min, max, step, initial] of [
     ["speed", "Speed (WPM)", 5, 60, 1, 23],
     ["hz", "Frequency (Hz)", 300, 3000, 1, 700],
     ["gain", "Microphone sensitivity ×", 0.1, 5, 0.1],
     ["floor", "Noise threshold (dB)", -80, -15, 1],
     ["letter", "Letter gap (dots)", 1.4, 2.9, 0.1],
-    ["word", "Word gap (dots)", 3.3, 6.9, 0.1],
+    ["word", "Word gap (dots)", 3.3, 20, 0.1],
   ]) {
     const label = document.createElement("label");
     label.innerHTML = `<output></output>${title}<input type="range" min="${min}" max="${max}" step="${step}" value="${options[key] || initial}">`;
@@ -159,9 +181,10 @@ function resetDecoder() {
   pending = "";
   render();
   if (!session?.node || session.mode === "Calibration") return;
-  if (session.node.port) session.node.port.postMessage(options);
+  const config = session.mode === "Simulator" ? defaults : options;
+  if (session.node.port) session.node.port.postMessage(config);
   else
-    session.decoder = new Decoder(session.audio.sampleRate, options, receive);
+    session.decoder = new Decoder(session.audio.sampleRate, config, receive);
 }
 $("settings").onclick = () => {
   controls();
@@ -308,7 +331,8 @@ async function start(mode, events) {
       };
     }
     const config =
-      mode === "Calibration" ? { ...options, hz: 0, calibrate: true } : options;
+      mode === "Calibration" ? { ...options, hz: 0, calibrate: true }
+      : events ? defaults : options;
     try {
       await audio.audioWorklet.addModule("./processor.js");
       if (session !== s) return;
